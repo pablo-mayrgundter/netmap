@@ -23,6 +23,7 @@ import { composeLayers } from './apps/layers.js';
 import { createSidebar } from './apps/sidebar.js';
 import { analytics, track, countBucket } from './analytics.js';
 import { mountConsent } from './consent.js';
+import { createHome } from './home.js';
 
 // Material Icons (Apache-2.0), the same glyphs as MUI's icons, inlined as SVG.
 import hubIcon from '@material-design-icons/svg/filled/hub.svg?raw';
@@ -200,6 +201,7 @@ function ensureGlobe() {
       if (!globeDrawn && G && globe?.props.layers.length > earth.length) {
         globeDrawn = true;
         setTimeout(syncOrbits);
+        home?.ready(G.meta.counts);
       }
     },
     initialViewState: (globeCam = globeCamOf(c.lng, c.lat, (globeZoom = Math.max(map.getZoom() - 0.6, 0)), map.getPitch(), map.getBearing())),
@@ -2037,6 +2039,7 @@ function hashParams() {
 }
 
 function writeHash() {
+  if (home?.active) return; // the bare URL stays bare while home is up, so a reload shows it again
   history.replaceState(null, '', `#${hashParams()}`);
 }
 
@@ -2772,7 +2775,40 @@ function applySelection(h) {
   }
 }
 
+// The home screen (src/home.js), at the bare URL on the globe: it flies the
+// globe's camera and steps the layout slider until you go in.
+let home = null;
+function startHome() {
+  if ($('home').hidden || state.view !== 'globe') {
+    $('home').hidden = true;
+    document.documentElement.classList.remove('home-on');
+    return;
+  }
+  home = createHome({
+    setCamera: (c) => {
+      globeCam = globeCamOf(c.longitude, c.latitude, c.zoom, c.pitch, c.bearing);
+      ensureGlobe().setProps({ initialViewState: globeCam });
+      if (Math.abs(c.zoom - globeZoom) > 0.1) (globeZoom = c.zoom), renderSoon();
+    },
+    getMorph: () => state.morph,
+    setMorph: (m) => {
+      setMorph(m);
+      $('morph').value = Math.round(m * 100);
+      syncControls();
+    },
+    search: (q) => search(q),
+    label: (i) => `<span class="asn">AS${G.asn[i]}</span>${esc(G.names[i])}`,
+    pick: (i) => setWaypoint(0, i, { fly: true, how: 'home' }),
+    onExit: () => {
+      modeReported = state.mode; // the tour's layout isn't a mode change of the viewer's
+      applyControls();
+      writeHash();
+    },
+  });
+}
+
 async function boot() {
+  startHome();
   wireControls();
   applyControls();
   wireSearch();

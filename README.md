@@ -1,5 +1,7 @@
 # netmap
 
+**[netmap.live](https://netmap.live)**
+
 Maps of cyberspace. AS-level maps of the internet in three layouts that share
 one Web Mercator world, so the same zoom levels, tiles and basemaps work for all
 of them:
@@ -152,6 +154,25 @@ The cyber layout of the AS map runs on a **backbone**: each AS's primary
 still drawn. Laying out the full graph (`--cyber-graph full`) gives a
 featureless ball, because multihoming and peering tie everything together.
 The provider tree is where the Opte starbursts come from.
+
+## Home screen
+
+At the bare URL (`https://netmap.live/`, no hash) the viewer opens on a home
+screen (`src/home.js`): the title alone while the map loads, then a search,
+four scenes and *Explore the live map*, over the globe flying itself round
+the world. The tour is a loop of camera shots (`SHOTS`: the Atlantic, Europe,
+East Asia, the Americas) eased into each other with a flyTo-style hop, and it
+steps the layout slider through geo → hybrid → cyber and back as it goes.
+
+* **Going in:** Esc, a click or wheel on the globe, a search pick, or a
+  scene. The view carries on from wherever the tour was, the map's controls
+  fade in and the hash is written from then on (while home is up the URL stays
+  bare, so a reload comes back to it). Typing anywhere goes to the search.
+* **Permalinks skip it:** any hash opens its view directly, as before. The
+  scenes are just permalinks (`<a href="#…">` in `index.html`); their pictures
+  are `web/public/home/*.webp`, screenshots of those views.
+* With `prefers-reduced-motion` the tour holds its first shot and nothing
+  animates.
 
 ## Apps
 
@@ -373,7 +394,7 @@ popups or forms). Messages are pinned to the guest's origin both ways.
 ## map.html: NetMap as a guest in another app
 
 `map.html` (built and deployed next to the app, at
-`https://pablo-mayrgundter.github.io/netmap/map.html`) is NetMap for other
+`https://netmap.live/map.html`) is NetMap for other
 apps to embed: a [NetGL](https://github.com/pablo-mayrgundter/portal/tree/main/packages/portal-netgl)
 **guest**. A host page loads it in a hidden cross-origin iframe; deck.gl
 draws the globe into portal-netgl's recording WebGL2 context
@@ -697,7 +718,7 @@ again to change it. With Do Not Track or Global Privacy Control set, netmap
 never asks and never loads the tag.
 
 The dashboard that reads this data is in [`dash/`](dash/README.md), published
-at [`/netmap/dash/`](https://pablo-mayrgundter.github.io/netmap/dash/)
+at [`/dash/`](https://netmap.live/dash/)
 (`?demo=1` for synthetic data). It's a [bizdash](https://github.com/pablo-mayrgundter/bizdash)
 deployment, and each viewer signs in with their own Google account.
 
@@ -753,6 +774,11 @@ Everything is served statically from the `gh-pages` branch:
 * Both deploy workflows run `netmap starlink` (Starlink's live feeds) before
   the map build.
 * `ci.yml` runs the pipeline tests and the viewer build. It fetches nothing.
+
+The site is at **netmap.live**: `web/public/CNAME` goes into every build, so
+each deploy's fresh `gh-pages` commit keeps the custom domain (Settings →
+Pages → Custom domain shows it). The viewer's base is relative, so the same
+build works at the root and under `pr-preview/`.
 
 One-time setup: **Settings → Pages → Build and deployment → Source: Deploy
 from a branch → `gh-pages` / `(root)`**. The branch is created by the first

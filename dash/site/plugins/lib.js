@@ -3,7 +3,7 @@
 // Everything here is pure except loadByParam, which only calls ctx.ga, so the
 // tests import it in Node.
 
-export const NETMAP = "https://pablo-mayrgundter.github.io/netmap/";
+export const NETMAP = "https://netmap.live/";
 export const NOT_SET = "(not set)";
 const METRICS = ["eventCount", "totalUsers"];
 

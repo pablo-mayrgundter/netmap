@@ -3,7 +3,13 @@
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <title>netmap</title>
+    <title>netmap · maps of cyberspace</title>
+    <meta name="description" content="Maps of cyberspace: every network on the internet, where it is and who it connects to, on a 3D globe in your browser." />
+    <link rel="canonical" href="https://netmap.live/" />
+    <meta property="og:url" content="https://netmap.live/" />
+    <meta property="og:title" content="netmap · maps of cyberspace" />
+    <meta property="og:description" content="Every network on the internet, where it is and who it connects to, live in your browser." />
+    <meta name="theme-color" content="#000000" />
     <link rel="stylesheet" href="./src/style.css" />
   </head>
   <body>
@@ -164,6 +170,48 @@
       </header>
       <div class="apps-body" role="region" aria-labelledby="appsTitle"><p class="apps-wait muted" hidden>Loading…</p></div>
     </aside>
+
+    <!-- The home screen (src/home.js): at the bare URL, over the globe flying itself round.
+         Hidden at once for a permalink (the script below), before the first paint. -->
+    <div id="home" class="home" hidden>
+      <div class="home-scrim"></div>
+      <section class="home-content">
+        <h1 class="home-title" aria-label="netmap"><span>n</span><span>e</span><span>t</span><span>m</span><span>a</span><span>p</span></h1>
+        <p class="home-tag">Maps of cyberspace. Every network on the internet, where it is and who it connects to, live in your browser.</p>
+        <div class="home-search">
+          <i class="icon" data-icon="search"></i>
+          <input type="search" placeholder="Find a network: AS number or name…" autocomplete="off" spellcheck="false" aria-label="Find a network" />
+          <ul class="results" role="listbox"></ul>
+        </div>
+        <ul class="home-cards">
+          <li><a class="home-card" href="#layout=0&view=globe&lon=30&lat=15&z=2.8">
+            <span class="home-card-art art-cyber"></span>
+            <span class="home-card-words"><span class="home-card-title">Cyberspace</span>
+              <span class="home-card-text">The internet as pure topology: 80,000 networks pulled into families by who they connect to.</span></span></a></li>
+          <li><a class="home-card" href="#layout=1&view=globe&lon=6&lat=46&z=3.4&pitch=55">
+            <span class="home-card-art art-geo"></span>
+            <span class="home-card-words"><span class="home-card-title">The physical internet</span>
+              <span class="home-card-text">Every network at its home, and the fiber routes between the cities they meet in.</span></span></a></li>
+          <li><a class="home-card" href="#app=starlink&side=1&view=globe&lon=-98&lat=36&z=2.2">
+            <span class="home-card-art art-starlink"></span>
+            <span class="home-card-words"><span class="home-card-title">Starlink</span>
+              <span class="home-card-text">Its points of presence, ground stations and prefixes, and the satellites overhead.</span></span></a></li>
+          <li><a class="home-card" href="#app=incidents&side=1&view=globe&lon=-90&lat=40&z=2.4">
+            <span class="home-card-art art-incidents"></span>
+            <span class="home-card-words"><span class="home-card-title">Incidents</span>
+              <span class="home-card-text">Outages stepped through on the map, as they spread from network to network.</span></span></a></li>
+        </ul>
+        <p class="home-foot">
+          <button class="home-explore linkish">Explore the live map <kbd>Esc</kbd></button>
+        </p>
+        <p class="home-counts muted"></p>
+      </section>
+    </div>
+    <script>
+      // Home only at the bare URL: a permalink opens its view directly.
+      if (location.hash.length <= 1) document.getElementById('home').hidden = false;
+      document.documentElement.classList.toggle('home-on', location.hash.length <= 1);
+    </script>
 
     <div id="tooltip" hidden></div>
     <div id="notice" role="status" aria-live="polite" hidden></div>

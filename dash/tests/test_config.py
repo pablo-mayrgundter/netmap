@@ -111,6 +111,6 @@ def test_plugins_exist_and_links_point_at_netmap(raw_config):
     for p in cfg["plugins"]:
         assert (SITE / p).is_file(), p
     urls = [x["url"] for x in cfg["links"]["extra"]]
-    assert "https://pablo-mayrgundter.github.io/netmap/" in urls
+    assert "https://netmap.live/" in urls
     assert "{propertyId}" in cfg["links"]["ga"]
     assert cfg["traffic"]["siteHosts"] == [cfg["demo"]["siteHost"]] == ["pablo-mayrgundter.github.io"]

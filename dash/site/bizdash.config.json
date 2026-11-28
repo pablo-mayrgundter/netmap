@@ -60,7 +60,7 @@
   "links": {
     "ga": "https://analytics.google.com/analytics/web/#/p{propertyId}/reports/intelligenthome",
     "extra": [
-      { "label": "netmap", "url": "https://pablo-mayrgundter.github.io/netmap/" },
+      { "label": "netmap", "url": "https://netmap.live/" },
       { "label": "What netmap sends", "url": "https://github.com/pablo-mayrgundter/netmap#analytics" }
     ]
   },
