@@ -158,11 +158,15 @@ The provider tree is where the Opte starbursts come from.
 ## Home screen
 
 At the bare URL (`https://netmap.live/`, no hash) the viewer opens on a home
-screen (`src/home.js`): the title alone while the map loads, then a search,
-four scenes and *Explore the live map*, over the globe flying itself round
-the world. The tour is a loop of camera shots (`SHOTS`: the Atlantic, Europe,
-East Asia, the Americas) eased into each other with a flyTo-style hop, and it
-steps the layout slider through geo → hybrid → cyber and back as it goes.
+screen (`src/home.js`), styled as a sibling of [Exo Cafe](https://exo.cafe):
+its navy void, neon palette, square HUD panels and type (Michroma, Chakra
+Petch, Share Tech Mono). The title decodes out of noise while the map loads;
+then a console boots in at the left (search prompt, four scene channels,
+*Enter the grid*), and the globe, shifted right, flies itself round the
+world over a moving grid floor, with a telemetry panel reading out what it's
+doing. The tour is a loop of named camera shots (`SHOTS`: the Atlantic,
+Europe, East Asia, the Americas) eased into each other with a flyTo-style hop,
+and it steps the layout slider through geo → hybrid → cyber and back.
 
 * **Going in:** Esc, a click or wheel on the globe, a search pick, or a
   scene. The view carries on from wherever the tour was, the map's controls

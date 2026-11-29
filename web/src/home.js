@@ -9,14 +9,14 @@
 // (morph: 0 = cyber, 0.5 = hybrid, 1 = geo). Longitudes only grow, so the
 // camera always flies east; the loop's last shot is its first, a turn later.
 export const SHOTS = [
-  { lon: -40, lat: 22, zoom: 1.4, pitch: 0, bearing: 0, morph: 1, hold: 1.5 },
-  { lon: -14, lat: 44, zoom: 2.7, pitch: 50, bearing: -18, morph: 1, hold: 2 }, // the Atlantic's cables
-  { lon: 9, lat: 48, zoom: 3.5, pitch: 60, bearing: 12, morph: 1, hold: 2.5 }, // Europe's IXPs
-  { lon: 52, lat: 32, zoom: 1.9, pitch: 25, bearing: 0, morph: 0.5, hold: 1.5 }, // hybrid
-  { lon: 112, lat: 26, zoom: 2.9, pitch: 52, bearing: 22, morph: 0.5, hold: 2.5 }, // East Asia
-  { lon: 175, lat: 12, zoom: 2.0, pitch: 5, bearing: 0, morph: 0, hold: 3 }, // cyberspace: pure topology
-  { lon: 262, lat: 38, zoom: 2.9, pitch: 55, bearing: -14, morph: 1, hold: 2.5 }, // North America
-  { lon: 320, lat: 22, zoom: 1.4, pitch: 0, bearing: 0, morph: 1, hold: 0 },
+  { name: 'Earth', lon: -40, lat: 22, zoom: 1.4, pitch: 0, bearing: 0, morph: 1, hold: 1.5 },
+  { name: 'North Atlantic', lon: -14, lat: 44, zoom: 2.7, pitch: 50, bearing: -18, morph: 1, hold: 2 }, // the Atlantic's cables
+  { name: 'Europe', lon: 9, lat: 48, zoom: 3.5, pitch: 60, bearing: 12, morph: 1, hold: 2.5 }, // Europe's IXPs
+  { name: 'Middle East', lon: 52, lat: 32, zoom: 1.9, pitch: 25, bearing: 0, morph: 0.5, hold: 1.5 }, // hybrid
+  { name: 'East Asia', lon: 112, lat: 26, zoom: 2.9, pitch: 52, bearing: 22, morph: 0.5, hold: 2.5 }, // East Asia
+  { name: 'Cyberspace', lon: 175, lat: 12, zoom: 2.0, pitch: 5, bearing: 0, morph: 0, hold: 3 }, // cyberspace: pure topology
+  { name: 'North America', lon: 262, lat: 38, zoom: 2.9, pitch: 55, bearing: -14, morph: 1, hold: 2.5 }, // North America
+  { name: 'Earth', lon: 320, lat: 22, zoom: 1.4, pitch: 0, bearing: 0, morph: 1, hold: 0 },
 ];
 const FLY_S = 7; // seconds from one shot to the next
 // The way in: from far out, rushing to the first shot.
@@ -44,27 +44,28 @@ function fly(a, b, t) {
 const wrapLon = (x) => ((((x + 180) % 360) + 360) % 360) - 180;
 const loopS = SHOTS.reduce((s, x, i) => s + (i < SHOTS.length - 1 ? x.hold + FLY_S : 0), 0);
 
-// The tour at t seconds: { cam, morph }. The layout changes as each flight
+// The tour at t seconds: { cam, morph, over }, over naming the shot it's at
+// or heading for. The layout changes as each flight
 // starts, so the nodes glide to the new one while the camera moves.
 export function tourAt(t, { intro = true } = {}) {
   if (intro && t < INTRO_S) {
     const cam = fly(INTRO, SHOTS[0], t / INTRO_S);
-    return { cam: { ...cam, longitude: wrapLon(cam.longitude) }, morph: SHOTS[0].morph };
+    return { cam: { ...cam, longitude: wrapLon(cam.longitude) }, morph: SHOTS[0].morph, over: SHOTS[0].name };
   }
   if (intro) t -= INTRO_S;
   t = ((t % loopS) + loopS) % loopS;
   for (let i = 0; i < SHOTS.length - 1; i++) {
     const a = SHOTS[i];
     const b = SHOTS[i + 1];
-    if (t < a.hold) return { cam: { ...fly(a, a, 0), longitude: wrapLon(a.lon) }, morph: a.morph };
+    if (t < a.hold) return { cam: { ...fly(a, a, 0), longitude: wrapLon(a.lon) }, morph: a.morph, over: a.name };
     t -= a.hold;
     if (t < FLY_S || i === SHOTS.length - 2) {
       const cam = fly(a, b, Math.min(1, t / FLY_S));
-      return { cam: { ...cam, longitude: wrapLon(cam.longitude) }, morph: b.morph };
+      return { cam: { ...cam, longitude: wrapLon(cam.longitude) }, morph: b.morph, over: `→ ${b.name}` };
     }
     t -= FLY_S;
   }
-  return { cam: fly(SHOTS[0], SHOTS[0], 0), morph: SHOTS[0].morph };
+  return { cam: fly(SHOTS[0], SHOTS[0], 0), morph: SHOTS[0].morph, over: SHOTS[0].name };
 }
 
 // The slider's stops (12.5% apart): a layout change steps through them, one
@@ -75,6 +76,39 @@ export function stepMorph(current, target) {
   if (Math.abs(target - current) < 1e-6) return target;
   const next = current + Math.sign(target - current) * STOP;
   return Math.abs(target - current) <= STOP ? target : Math.round(next / STOP) * STOP;
+}
+
+// The layout slider's position in words, for the telemetry.
+export function layoutName(m) {
+  if (m < 0.06) return 'cyber';
+  if (m > 0.94) return 'geo';
+  if (Math.abs(m - 0.5) < 0.06) return 'hybrid';
+  return m < 0.5 ? `cyber → hybrid ${Math.round(m * 200)}%` : `hybrid → geo ${Math.round((m - 0.5) * 200)}%`;
+}
+
+// The title decodes: each letter flickers through glyphs, then locks, left
+// to right. Resolves when it's done.
+const GLYPHS = '0123456789ABCDEF#$%&*+<>/\\|=_';
+function decode(spans, { lockMs = 110, startMs = 250, tickMs = 45 } = {}) {
+  const final = spans.map((s) => s.textContent);
+  const t0 = performance.now();
+  spans.forEach((s) => s.classList.add('scrambling'));
+  return new Promise((resolve) => {
+    const id = setInterval(() => {
+      const dt = performance.now() - t0;
+      let done = true;
+      spans.forEach((s, i) => {
+        if (dt >= startMs + i * lockMs) {
+          s.textContent = final[i];
+          s.classList.remove('scrambling');
+        } else {
+          done = false;
+          s.textContent = GLYPHS[(Math.random() * GLYPHS.length) | 0];
+        }
+      });
+      if (done) clearInterval(id), resolve();
+    }, tickMs);
+  });
 }
 
 // --- the screen ------------------------------------------------------------
@@ -105,6 +139,17 @@ export function createHome(o) {
 
   root.classList.add('home-on');
   el.hidden = false;
+  if (!reduced) decode([...el.querySelectorAll('.home-title span')]);
+
+  // Telemetry, a few times a second.
+  const hud = Object.fromEntries([...el.querySelectorAll('.home-hud [data-k]')].map((b) => [b.dataset.k, b]));
+  let hudAt = 0;
+  const showHud = (shot) => {
+    hud.layout.textContent = layoutName(o.getMorph());
+    hud.over.textContent = shot.over;
+    const { latitude: la, longitude: lo } = shot.cam;
+    hud.cam.textContent = `${Math.abs(la).toFixed(1)}°${la < 0 ? 'S' : 'N'} ${Math.abs(lo).toFixed(1)}°${lo < 0 ? 'W' : 'E'}`;
+  };
 
   const frame = (now) => {
     raf = requestAnimationFrame(frame);
@@ -113,6 +158,7 @@ export function createHome(o) {
     const shot = tourAt(t);
     o.setCamera(shot.cam);
     target = shot.morph;
+    if (now - hudAt > 150) (hudAt = now), showHud(shot);
     if (now - lastStep > STEP_S * 1000 && Math.abs(o.getMorph() - target) > 1e-6) {
       lastStep = now;
       o.setMorph(stepMorph(o.getMorph(), target));
@@ -125,7 +171,8 @@ export function createHome(o) {
     if (!active || el.classList.contains('ready')) return;
     if (counts) {
       const fmt = (x) => x.toLocaleString('en-US');
-      el.querySelector('.home-counts').textContent = `${fmt(counts.nodes)} networks · ${fmt(counts.edges)} links · mapped monthly from CAIDA and RouteViews`;
+      hud.nodes.textContent = fmt(counts.nodes);
+      hud.links.textContent = fmt(counts.edges);
     }
     const title = el.querySelector('.home-title');
     const before = title.getBoundingClientRect();
@@ -135,7 +182,9 @@ export function createHome(o) {
       title.animate([{ transform: `translateY(${before.top - after.top}px)` }, { transform: 'none' }], { duration: 900, easing: 'cubic-bezier(.2,.7,.1,1)' });
     }
     if (reduced) {
-      o.setCamera(tourAt(INTRO_S).cam); // the first shot, held
+      const shot = tourAt(INTRO_S); // the first shot, held
+      o.setCamera(shot.cam);
+      showHud(shot);
       return;
     }
     t0 = performance.now();
@@ -200,13 +249,10 @@ export function createHome(o) {
   // hashchange applies it.
   el.querySelectorAll('.home-card').forEach((a) => a.addEventListener('click', () => exit()));
   el.querySelector('.home-explore').addEventListener('click', () => exit());
-  // A click or a wheel on the scene itself (not on the words) takes you in.
-  el.addEventListener('pointerdown', (e) => {
-    if (el.classList.contains('ready') && !e.target.closest('.home-content > *')) exit();
-  });
-  el.addEventListener('wheel', (e) => {
-    if (el.classList.contains('ready') && !e.target.closest('.home-content > *')) exit();
-  }, { passive: true });
+  // A click or a wheel on the scene itself (not on the console) takes you in.
+  const onScene = (e) => el.classList.contains('ready') && !e.target.closest('.home-content > *, .home-bar, .home-hud');
+  el.addEventListener('pointerdown', (e) => onScene(e) && exit());
+  el.addEventListener('wheel', (e) => onScene(e) && exit(), { passive: true });
   // The map's keys wait until you're in: Esc goes in, and typing searches.
   window.addEventListener('keydown', (e) => {
     if (!active || e.target === input) return;

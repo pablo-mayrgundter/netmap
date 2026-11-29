@@ -45,3 +45,13 @@ test('stepMorph walks the slider stops toward the target', () => {
   for (let i = 0; i < 10 && m !== 0; i++) m = stepMorph(m, 0);
   assert.equal(m, 0);
 });
+
+test('the telemetry names the shot, and the layout in words', async () => {
+  const { layoutName } = await import('./home.js');
+  assert.equal(tourAt(5).over, 'Earth');
+  assert.match(tourAt(10).over, /^→ North Atlantic$/);
+  assert.equal(layoutName(0), 'cyber');
+  assert.equal(layoutName(0.5), 'hybrid');
+  assert.equal(layoutName(1), 'geo');
+  assert.equal(layoutName(0.75), 'hybrid → geo 50%');
+});
