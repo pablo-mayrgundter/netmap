@@ -52,7 +52,7 @@ def test_the_dashboard_shows_netmaps_events_funnel_and_cards(open_page, site_url
     assert len(links) == 20
     for text, href in links:
         asn = text.removeprefix("AS")
-        assert href == f"https://pablo-mayrgundter.github.io/netmap/#sel={asn}"
+        assert href == f"https://netmap.live/#sel={asn}"
     assert "lower bound" in card(page, "netmap-consent-note").text_content()
 
     snap = page.evaluate("bizdash.dash.snapshot()")

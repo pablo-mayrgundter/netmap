@@ -75,8 +75,8 @@ test("items drop (not set), sort by count then name, and cap the list", () => {
 });
 
 test("ASNs link to netmap with the AS selected; anything else does not link", () => {
-  assert.equal(asnLink("13335"), "https://pablo-mayrgundter.github.io/netmap/#sel=13335");
-  assert.equal(asnLink(14593), "https://pablo-mayrgundter.github.io/netmap/#sel=14593");
+  assert.equal(asnLink("13335"), "https://netmap.live/#sel=13335");
+  assert.equal(asnLink(14593), "https://netmap.live/#sel=14593");
   for (const bad of ["(not set)", "AS13335", "1&x=2", "", null, "12345678901"]) assert.equal(asnLink(bad), null, bad);
 });
 

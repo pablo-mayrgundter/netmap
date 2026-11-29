@@ -1,7 +1,7 @@
 # netmap's dashboard
 
 netmap's bizdev dashboard, at
-[pablo-mayrgundter.github.io/netmap/dash/](https://pablo-mayrgundter.github.io/netmap/dash/)
+[netmap.live/dash/](https://netmap.live/dash/)
 (`?demo=1` for synthetic data, no sign-in): who uses the map, how they found
 it, and how far they get, from netmap's Google Analytics 4 property. It is a
 deployment of [bizdash](https://github.com/pablo-mayrgundter/bizdash): this

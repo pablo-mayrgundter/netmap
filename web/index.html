@@ -3,7 +3,17 @@
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <title>netmap</title>
+    <title>netmap · maps of cyberspace</title>
+    <meta name="description" content="Maps of cyberspace: every network on the internet, where it is and who it connects to, on a 3D globe in your browser." />
+    <link rel="canonical" href="https://netmap.live/" />
+    <meta property="og:url" content="https://netmap.live/" />
+    <meta property="og:title" content="netmap · maps of cyberspace" />
+    <meta property="og:description" content="Every network on the internet, where it is and who it connects to, live in your browser." />
+    <meta name="theme-color" content="#050A1F" />
+    <!-- The home screen's type (src/style.css, "home"), as Exo Cafe's. -->
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@400;500;600&family=Michroma&family=Share+Tech+Mono&display=swap" />
     <link rel="stylesheet" href="./src/style.css" />
   </head>
   <body>
@@ -164,6 +174,64 @@
       </header>
       <div class="apps-body" role="region" aria-labelledby="appsTitle"><p class="apps-wait muted" hidden>Loading…</p></div>
     </aside>
+
+    <!-- The home screen (src/home.js): at the bare URL, over the globe flying itself round.
+         Hidden at once for a permalink (the script below), before the first paint. -->
+    <div id="home" class="home" hidden>
+      <div class="home-scrim"></div>
+      <div class="home-grid" aria-hidden="true"></div>
+      <nav class="home-bar" aria-label="Site">
+        <span class="home-brand"><b>netmap</b><i>//</i>maps of cyberspace</span>
+        <span class="home-links">
+          <a href="https://github.com/pablo-mayrgundter/netmap" target="_blank" rel="noopener">Source</a>
+          <a href="https://exo.cafe" target="_blank" rel="noopener">Exo Cafe</a>
+        </span>
+      </nav>
+      <section class="home-content">
+        <p class="home-kicker">// the internet, as one graph · live</p>
+        <h1 class="home-title" aria-label="netmap"><span>N</span><span>E</span><span>T</span><span>M</span><span>A</span><span>P</span></h1>
+        <p class="home-boot" aria-hidden="true">establishing link<span class="home-dots"></span></p>
+        <p class="home-tag">Every network on the internet: where it lives, who it connects to, and the routes between them. Flown in your browser.</p>
+        <div class="home-search">
+          <span class="home-prompt" aria-hidden="true">&gt;</span>
+          <input type="search" placeholder="find network: AS number or name" autocomplete="off" spellcheck="false" aria-label="Find a network" />
+          <ul class="results" role="listbox"></ul>
+        </div>
+        <ul class="home-cards">
+          <li><a class="home-card c-cyan" href="#layout=0&view=globe&lon=30&lat=15&z=2.8">
+            <span class="home-card-art art-cyber"></span>
+            <span class="home-card-words"><span class="home-card-ch">ch.01</span><span class="home-card-title">Cyberspace</span>
+              <span class="home-card-text">Pure topology: 80,000 networks pulled into families by who they connect to.</span></span></a></li>
+          <li><a class="home-card c-green" href="#layout=1&view=globe&lon=6&lat=46&z=3.4&pitch=55">
+            <span class="home-card-art art-geo"></span>
+            <span class="home-card-words"><span class="home-card-ch">ch.02</span><span class="home-card-title">Physical layer</span>
+              <span class="home-card-text">Every network at home, and the fiber routes between the cities they meet in.</span></span></a></li>
+          <li><a class="home-card c-magenta" href="#app=starlink&side=1&view=globe&lon=-98&lat=36&z=2.2">
+            <span class="home-card-art art-starlink"></span>
+            <span class="home-card-words"><span class="home-card-ch">ch.03</span><span class="home-card-title">Starlink</span>
+              <span class="home-card-text">Points of presence, ground stations, prefixes and the satellites overhead.</span></span></a></li>
+          <li><a class="home-card c-orange" href="#app=incidents&side=1&view=globe&lon=-90&lat=40&z=2.4">
+            <span class="home-card-art art-incidents"></span>
+            <span class="home-card-words"><span class="home-card-ch">ch.04</span><span class="home-card-title">Incidents</span>
+              <span class="home-card-text">Outages stepped through as they spread from network to network.</span></span></a></li>
+        </ul>
+        <p class="home-foot">
+          <button class="home-explore">Enter the grid <kbd>esc</kbd></button>
+        </p>
+      </section>
+      <aside class="home-hud" aria-hidden="true">
+        <div class="home-hud-row"><span>nodes</span><b data-k="nodes">—</b></div>
+        <div class="home-hud-row"><span>links</span><b data-k="links">—</b></div>
+        <div class="home-hud-row"><span>layout</span><b data-k="layout">—</b></div>
+        <div class="home-hud-row"><span>over</span><b data-k="over">—</b></div>
+        <div class="home-hud-row"><span>cam</span><b data-k="cam">—</b></div>
+      </aside>
+    </div>
+    <script>
+      // Home only at the bare URL: a permalink opens its view directly.
+      if (location.hash.length <= 1) document.getElementById('home').hidden = false;
+      document.documentElement.classList.toggle('home-on', location.hash.length <= 1);
+    </script>
 
     <div id="tooltip" hidden></div>
     <div id="notice" role="status" aria-live="polite" hidden></div>
