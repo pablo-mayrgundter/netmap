@@ -149,6 +149,9 @@ svg { width: 24px; height: 24px; fill: currentColor; display: block; }
 header { display: flex; align-items: center; gap: 8px; margin: -4px -6px 8px 0; }
 header .sub { flex: 1; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 h1 { font-size: 18px; margin: 0; letter-spacing: 0.04em; }
+.brand { display: inline-flex; align-items: center; gap: 8px; color: inherit; text-decoration: none; border-radius: 6px; }
+.brand:hover h1, .brand:focus-visible h1 { color: var(--accent); }
+.brand:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
 .sub { color: var(--muted); }
 
 /* search: a stack of rows (waypoints), each an icon that expands right

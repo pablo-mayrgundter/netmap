@@ -172,6 +172,8 @@ and it steps the layout slider through geo → hybrid → cyber and back.
   scene. The view carries on from wherever the tour was, the map's controls
   fade in and the hash is written from then on (while home is up the URL stays
   bare, so a reload comes back to it). Typing anywhere goes to the search.
+* **Coming back:** the netmap logo on the controls card links to the bare
+  root (`./`, so a PR preview's own root), which opens the home screen again.
 * **Permalinks skip it:** any hash opens its view directly, as before. The
   scenes are just permalinks (`<a href="#…">` in `index.html`); their pictures
   are `web/public/home/*.webp`, screenshots of those views.
