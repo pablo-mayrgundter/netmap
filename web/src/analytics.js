@@ -1,4 +1,4 @@
-// Google Analytics 4, opt-in only (README: Analytics).
+// Google Analytics 4, opt-in only (DESIGN.md: Analytics).
 //
 // Nothing loads, and nothing leaves the page, unless the build has a
 // measurement ID (VITE_GA_MEASUREMENT_ID) and the viewer says yes. Until then

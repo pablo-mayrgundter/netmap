@@ -1,5 +1,5 @@
 // IPv4 and IPv6 addresses and prefixes, and a longest-prefix-match table over
-// the pipeline's prefixes.json (README, "Starlink data"). DOM-free, so node's
+// the pipeline's prefixes.json (DESIGN.md, "Starlink data"). DOM-free, so node's
 // tests import it. Addresses are BigInts (v4 too), so both families share
 // one code path.
 

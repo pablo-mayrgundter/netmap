@@ -1,4 +1,4 @@
-// Where the Orbits layer's guest page comes from (see README, "Orbits").
+// Where the Orbits layer's guest page comes from (see DESIGN.md, "Orbits").
 //
 // The guest is celestiary's layer mode (layer.html), embedded as a
 // cross-origin iframe. Its GL calls replay into the globe's own context, so
