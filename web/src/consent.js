@@ -1,8 +1,8 @@
-// The analytics consent toast (src/analytics.js; README: Analytics): asks once
+// The analytics consent toast (src/analytics.js; DESIGN.md: Analytics): asks once
 // when there's a measurement ID and the viewer hasn't chosen, and again from
 // the Privacy link. Without an ID there's no toast and no link.
 
-const README = 'https://github.com/pablo-mayrgundter/netmap#analytics';
+const README = 'https://github.com/pablo-mayrgundter/netmap/blob/main/DESIGN.md#analytics';
 
 export function mountConsent(analytics, { link = null } = {}) {
   const status = analytics.status();
